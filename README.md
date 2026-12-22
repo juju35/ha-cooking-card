@@ -82,7 +82,7 @@ Click the button below to add the repository directly:
 
 [![Add to the Marketplace](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=juju35&repository=ha-cooking-card&category=plugin)
 
-Then click **Install** and restart Home Assistant.
+Then click **Install**, and reload your browser when the Marketplace asks you to.
 
 Or manually:
 
@@ -157,6 +157,8 @@ area: terrace
 | `animations` | boolean | `true` | The flames, the smoke, the oven's glow and the blinking display |
 | `zoom` | boolean | `true` | Mini card: the zoom button |
 | `language` | string | Home Assistant's | Advanced: one of the [languages](#translations) |
+
+Both cards take every option; the mini card uses the ones of its sections once zoomed in. Only `zoom` is its own.
 
 Each item of `probes` can be an object (YAML only):
 
