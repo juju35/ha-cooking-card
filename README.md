@@ -19,7 +19,9 @@
   <a href="https://www.napoleon.com"><img src="https://raw.githubusercontent.com/juju35/ha-cooking-card/main/images/napoleon_home.png" alt="Napoleon Home" height="48"></a>&nbsp;&nbsp;
   <a href="https://github.com/ProspectOre/weber-connect-unofficial"><img src="https://raw.githubusercontent.com/juju35/ha-cooking-card/main/images/weber_connect.png" alt="Weber Connect Unofficial" height="48"></a>&nbsp;&nbsp;
   <a href="https://www.traeger.com"><img src="https://raw.githubusercontent.com/juju35/ha-cooking-card/main/images/traeger.png" alt="Traeger" height="48"></a>&nbsp;&nbsp;
-  <a href="https://pitboss-grills.com"><img src="https://raw.githubusercontent.com/juju35/ha-cooking-card/main/images/pitboss.png" alt="Pit Boss" height="48"></a>
+  <a href="https://pitboss-grills.com"><img src="https://raw.githubusercontent.com/juju35/ha-cooking-card/main/images/pitboss.png" alt="Pit Boss" height="48"></a>&nbsp;&nbsp;
+  <a href="https://esphome.io"><img src="https://raw.githubusercontent.com/juju35/ha-cooking-card/main/images/esphome.png" alt="ESPHome" height="48"></a>&nbsp;&nbsp;
+  <a href="https://mqtt.org"><img src="https://raw.githubusercontent.com/juju35/ha-cooking-card/main/images/mqtt.png" alt="MQTT" height="48"></a>
 </p>
 
 An illustrated Lovelace card for **cooking probes, BBQ thermometers and connected grills**: each core temperature against its target and its doneness, the time left, the rest, the grill's temperature and its gas.
@@ -65,7 +67,7 @@ Any temperature sensor can be a probe. These integrations are found and set up b
 | <img src="https://raw.githubusercontent.com/juju35/ha-cooking-card/main/images/weber_connect.png" alt="Weber Connect Unofficial" width="16"> | [Weber Connect Unofficial](https://github.com/ProspectOre/weber-connect-unofficial) | The grill and its setting (read only), up to four probes, their targets and time left, the fuel, the battery |
 | <img src="https://raw.githubusercontent.com/juju35/ha-cooking-card/main/images/traeger.png" alt="Traeger" width="16"> | [Traeger](https://github.com/sebirdman/hass_traeger) | The grill, its probe and the pellets |
 | <img src="https://raw.githubusercontent.com/juju35/ha-cooking-card/main/images/pitboss.png" alt="Pit Boss" width="16"> | [PitBoss](https://github.com/dknowles2/ha-pitboss) | The grill, up to four probes and their targets |
-| | [ESPHome](https://www.home-assistant.io/integrations/esphome/), [MQTT](https://www.home-assistant.io/integrations/mqtt/) (built in) | Thermometers whose device or entities are named *grill*, *bbq*, *smoker*, *meat*… |
+| <img src="https://raw.githubusercontent.com/juju35/ha-cooking-card/main/images/esphome.png" alt="ESPHome" width="16"> <img src="https://raw.githubusercontent.com/juju35/ha-cooking-card/main/images/mqtt.png" alt="MQTT" width="16"> | [ESPHome](https://www.home-assistant.io/integrations/esphome/), [MQTT](https://www.home-assistant.io/integrations/mqtt/) (built in) | Thermometers whose device or entities are named *grill*, *bbq*, *smoker*, *meat*… |
 
 ## Prerequisites
 
