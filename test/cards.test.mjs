@@ -399,3 +399,33 @@ test("nothing new, no redraw; the countdowns go on by themselves", async () => {
   assert.equal(draws, 0);
   card.disconnectedCallback();
 });
+
+test("a dense history is thinned: the gaps, a reading held for long and the last one stay", () => {
+  const s = 1000;
+  const dense = Array.from({ length: 3600 }, (_, i) => [i * s, 20 + i / 100]);
+  const thin = ck.ckThin(dense);
+  assert.ok(thin.length >= 180 && thin.length <= 182, String(thin.length));
+  assert.deepEqual(json(thin.at(-1)), dense.at(-1));
+  for (const list of [[[0, 18], [5 * s, 95], [9000 * s, 96]], [[0, 50], [2 * s, null], [4 * s, 51]], [], [[0, 1]]]) assert.deepEqual(json(ck.ckThin(list)), list);
+});
+
+test("four probes reporting every second over fourteen hours: the card draws, its chart open", async () => {
+  const history = Object.fromEntries([1, 2, 3, 4].map((n) => [`sensor.grill_probe_${n}`, Array.from({ length: 14 * 3600 }, (_, i) => [14 * 60 - i / 60, 5 + i / 1000])]));
+  const hass = makeHass({ history: { ...HISTORY, ...history } });
+  hass.states["sensor.grill_probe_4"] = temp("sensor.grill_probe_4", 55, "Grill Probe 4");
+  hass.entities["sensor.grill_probe_4"] = hass.entities[P1];
+  const card = await make("cooking-card", { chart: "open" }, hass);
+  assert.ok(html(card).includes('class="chart"'));
+  assert.ok(card._past.rows[P1].length < 2600);
+});
+
+test("nothing is worked out again when another entity of the house changes", async () => {
+  const hass = makeHass();
+  const card = await make("cooking-card", {}, hass);
+  const before = card._items;
+  card.hass = { ...hass, states: { ...hass.states, "sensor.living_room_temperature": temp("sensor.living_room_temperature", 22) } };
+  assert.equal(card._items, before);
+  card.hass = { ...hass, states: { ...hass.states, [P1]: temp(P1, 52, "Grill Probe 1") } };
+  assert.notEqual(card._items, before);
+  assert.equal(card._items.probes[0].value, 52);
+});

@@ -112,7 +112,7 @@ export const load = ({ now } = {}) => {
   const code = [read("shared"), ...cards.map((c) => `{\n${read(c)}}\n`)].join("\n");
   return vm.runInContext(
     `${code}
-    ({ RC_I18N, CK_I18N, ckDiscover, ckTarget, ckEnd, ckSlope, ckMinutes, ckStall, ckMeat, ckBar, ckChart, CK_STEPS, customElements, window,
+    ({ RC_I18N, CK_I18N, ckDiscover, ckThin, ckTarget, ckEnd, ckSlope, ckMinutes, ckStall, ckMeat, ckBar, ckChart, CK_STEPS, customElements, window,
        cards: Object.fromEntries(${JSON.stringify([...cards, "cooking-mini-card"])}.map((t) => [t, customElements.get(t)])) })`,
     ctx,
   );

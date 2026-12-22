@@ -219,9 +219,7 @@ class CookingCard extends RcCard {
         .catch(() => null);
       const rows = {};
       for (const id of ids)
-        rows[id] = (r?.[id] || [])
-          .map((x) => [(x.lu ?? x.lc) * 1000, ckTemp({ entity_id: id, state: x.s, attributes: x.a ?? {} })])
-          .filter((x) => Number.isFinite(x[0]));
+        rows[id] = ckThin((r?.[id] || []).map((x) => [(x.lu ?? x.lc) * 1000, ckTemp({ entity_id: id, state: x.s, attributes: x.a ?? {} })]).filter((x) => Number.isFinite(x[0])));
       this._past = { key, rows, at: now };
     } finally {
       this._busy = false;
@@ -321,6 +319,7 @@ class CookingCard extends RcCard {
     const all = { ...this._rests(), [id]: rest };
     if (!rest) delete all[id];
     this._restMem = all;
+    this._rev = (this._rev || 0) + 1;
     try {
       localStorage.setItem(CK_STORE, JSON.stringify(all));
     } catch {
@@ -471,14 +470,22 @@ class CookingCard extends RcCard {
     return starts.length ? Math.min(...starts) : null;
   }
 
+  // The card's readings, again only when one of its entities, the history, a choice made on the card or the quarter of a
+  // minute changes: Home Assistant updates the card at each change of the house.
   _collect() {
     const h = this._hass;
-    const c = this._config;
     const r = this._roles();
     const now = Date.now();
     const ids = this._tracked(r);
     this._unit = h.config?.unit_system?.temperature || h.states[r.probes[0]?.temp]?.attributes?.unit_of_measurement || "°C";
     if (ids.length && h.callWS && !this._busy && (this._past?.key !== ids.join() || now - this._past.at >= CK_REFRESH)) this._fetch(ids);
+    const used = [r.grill, r.grillTarget, r.gas, r.hub, ...Object.values(r.tank || {}), ...r.probes.flatMap((p) => Object.values(p))];
+    const deps = [this._config, r, h.config, h.formatEntityState, this._lang(), this._past, this._last, this._wanted, this._muted, this._rev, Math.floor(now / CK_TICK), ...used.map((id) => (typeof id === "string" ? h.states[id] : undefined))];
+    return rcMemo((this._memo ||= {}), "model", deps, () => this._model(r, now));
+  }
+
+  _model(r, now) {
+    const c = this._config;
     const grill = this._grill(r, now);
     const rests = this._rests();
     const probes = r.probes.map((p, i) => this._probe(p, i, grill, now, rests));

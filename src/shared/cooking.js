@@ -201,6 +201,20 @@ export const ckAt = (rows, t) => {
   return v;
 };
 
+// The readings kept: one every 20 s at most. A probe that reports every second writes 50 000 of them in a day's cook, read
+// again at each change. Going out of range and coming back are kept, and so is the last reading.
+export const CK_STEP = 20 * 1000;
+export const ckThin = (rows) => {
+  const out = [];
+  for (const r of rows) {
+    const [a, b] = [out.at(-2), out.at(-1)];
+    // The last one gives way when it is near both its neighbours: held for longer, it counts.
+    if (a && b[0] - a[0] < CK_STEP && r[0] - b[0] < CK_STEP && a[1] != null && b[1] != null && r[1] != null) out.pop();
+    out.push(r);
+  }
+  return out;
+};
+
 // The slope (°/min) over the last `window` minutes, by least squares on one sample a minute: null under 4 minutes.
 export const ckSlope = (rows, now, window) => {
   const xs = [];
