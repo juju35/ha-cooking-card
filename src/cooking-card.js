@@ -393,8 +393,9 @@ class CookingCard extends RcCard {
     }
     const slope = ckSlope(rows, now, 15);
     const working = ["started", "ready_for_resting", "resting", "slightly_underdone", "slightly_overdone", "overcooked", "heating", "stall", "steady", "warming_up"].includes(state);
-    // Nothing on it: at room temperature, with no fire around.
-    if (!working && c < 35 && !(grill?.hot || (airC ?? 0) >= 60 || (slope ?? 0) >= 0.2)) return { ...out, state: "idle" };
+    // Nothing on it: at room temperature, with no fire around. A cook set up in the probe's app is shown all the same,
+    // with its meat and its target, until it starts (#5).
+    if (!working && c < 35 && !(grill?.hot || (airC ?? 0) >= 60 || (slope ?? 0) >= 0.2)) return { ...out, state: ["configured", "not_started"].includes(state) && (cook || target != null) ? "set" : "idle" };
     const resting = ["resting"].includes(state);
     if (rest?.done && (c >= (tc ?? 45) - 12 || resting)) return { ...out, state: "done" };
     if ((rest && !rest.done) || resting) {
@@ -490,7 +491,7 @@ class CookingCard extends RcCard {
     const rests = this._rests();
     const probes = r.probes.map((p, i) => this._probe(p, i, grill, now, rests));
     const active = probes.filter((p) => !["none", "idle", "done"].includes(p.state));
-    const live = active.filter((p) => p.state !== "lost");
+    const live = active.filter((p) => !["lost", "set"].includes(p.state));
     const air = probes.find((p) => p.airC != null && p.airC >= 60);
     const oven = c.scene === "oven" || (c.scene !== "grill" && !grill);
     const by = (s) => active.filter((p) => p.state === s);
@@ -503,8 +504,8 @@ class CookingCard extends RcCard {
     else if (by("resting").length) state = "resting";
     else if (live.length) state = "cooking";
     else if (grill?.hot) state = grill.set != null && ckC(grill.set, this._isF()) - grill.c > 15 ? "heating" : "hot_empty";
-    else state = "off";
-    const on = !["none", "offline", "off"].includes(state);
+    else state = by("set").length ? "set" : "off";
+    const on = !["none", "offline", "off", "set"].includes(state);
     if (!on && state !== "none") this._fetchLast([...(r.grill && !ckIsClimate(r.grill) ? [r.grill] : []), ...r.probes.map((p) => p.temp)].filter((id) => id.startsWith("sensor.")));
     // Nothing on the fire: the next cook starts afresh.
     if (!on) this._live = {};
@@ -551,7 +552,7 @@ class CookingCard extends RcCard {
     const night = this._night();
     const hot = m.oven ? m.live.length > 0 && !["resting", "serve"].includes(m.state) : !!m.grill?.hot;
     const air = m.air ? `${this._fmt(this._isF() ? ckFromC(m.air.airC, true) : m.air.airC)}°` : "";
-    const opts = { night, hot, meat: m.live.length > 0, ready: ["ready", "serve"].includes(m.state), animate: this._animate(), uid: this._id(), air };
+    const opts = { night, hot, meat: m.live.length > 0 || m.state === "set", ready: ["ready", "serve"].includes(m.state), animate: this._animate(), uid: this._id(), air };
     const chip = pill ? `<span class="bpill" title="${rcEsc(pill)}" aria-label="${rcEsc(pill)}"><span class="bdot"></span><span class="bpt">${rcEsc(pill)}</span></span>` : "";
     return `
       <div class="banner${night ? " night" : ""}${m.oven ? " oven" : ""}">
@@ -581,6 +582,7 @@ class CookingCard extends RcCard {
   _sub(m) {
     if (m.none || m.state === "offline") return "";
     if (m.state === "off") return m.lastCook ? this._t("last_cook", { d: this._day(m.lastCook) }) : "";
+    if (m.state === "set") return [...new Set(m.active.map((p) => p.name))].join(" · ");
     const one = (s) => m.active.find((p) => p.state === s);
     if (m.state === "ready") return this._t("sub_ready", { name: one("ready").name });
     if (m.state === "serve") return one("serve").name;
@@ -616,6 +618,7 @@ class CookingCard extends RcCard {
     if (p.state === "ready") return [this._t(p.over ? "p_over" : "p_ready"), p.over ? "red" : "green"];
     if (p.state === "soon") return [this._t("p_soon"), "amber"];
     if (p.state === "stall") return [p.stall == null ? this._t("p_stall") : this._t("p_stall_for", { d: this._dur(p.stall) }), "violet"];
+    if (p.state === "set") return [this._t("p_set"), "blue"];
     if (p.target == null) return [this._t("p_no_target"), "grey"];
     return [this._t("p_cooking"), "green"];
   }
@@ -714,8 +717,8 @@ class CookingCard extends RcCard {
 
   _probesHtml(m) {
     const rest = m.active.filter((p) => ["resting", "serve"].includes(p.state));
-    const order = { ready: 0, soon: 1 };
-    const cook = m.active.filter((p) => ["ready", "soon", "cooking", "stall"].includes(p.state)).sort((a, b) => (order[a.state] ?? 2) - (order[b.state] ?? 2) || a.i - b.i);
+    const order = { ready: 0, soon: 1, set: 3 };
+    const cook = m.active.filter((p) => ["ready", "soon", "cooking", "stall", "set"].includes(p.state)).sort((a, b) => (order[a.state] ?? 2) - (order[b.state] ?? 2) || a.i - b.i);
     if (!rest.length && !cook.length) return m.state === "hot_empty" || m.state === "heating" ? `<div class="hint">${rcEsc(this._t(m.state === "heating" ? "hint_heating" : "hint_hot"))}</div>` : "";
     const next = m.next ? this._t("next_in", { d: this._dur(Math.max(1, m.next.eta)) }) : "";
     const head = cook.length ? `<div class="sh"><span class="sl">${rcEsc(this._t("probes_title"))}</span>${next ? `<span class="sr">${rcEsc(next)}</span>` : ""}</div>` : "";
@@ -814,7 +817,7 @@ class CookingCard extends RcCard {
     ha-card { --c: var(--rc-idle); --green: #2f9e44; --amber: #e67700; --blue: #1c7ed6; --red: #e03131; --violet: #7048e8; }
     ha-card.lvl-cooking, ha-card.lvl-heating, ha-card.lvl-hot_empty { --c: var(--amber); }
     ha-card.lvl-ready, ha-card.lvl-serve { --c: var(--green); }
-    ha-card.lvl-resting { --c: var(--blue); }
+    ha-card.lvl-resting, ha-card.lvl-set { --c: var(--blue); }
     ha-card.lvl-cold, ha-card.lvl-hot { --c: var(--red); }
     .tt { flex: 1 1 0; min-width: 5ch; display: flex; flex-direction: column; }
     .tt .title { flex: none; }
