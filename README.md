@@ -59,7 +59,7 @@ Any temperature sensor can be a probe. These integrations are found and set up b
 
 | | Integration | What the cards show |
 |:---:|---|---|
-| <img src="https://raw.githubusercontent.com/juju35/ha-cooking-card/main/images/meater.png" alt="Meater" width="16"> | [Meater](https://www.home-assistant.io/integrations/meater/) (built in) | The core, the air around the meat, the target, the time left, the peak, the state and the cook's name of each probe |
+| <img src="https://raw.githubusercontent.com/juju35/ha-cooking-card/main/images/meater.png" alt="Meater" width="16"> | [Meater](https://www.home-assistant.io/integrations/meater/) (built in) | The core, the air around the meat, the target, the time left, the peak, the state and the cook's name of each probe, all found by themselves; a cook set up in the app shows before it starts |
 | <img src="https://raw.githubusercontent.com/juju35/ha-cooking-card/main/images/inkbird.png" alt="Inkbird" width="16"> | [INKBIRD](https://www.home-assistant.io/integrations/inkbird/) (built in) | The probes of the BBQ thermometers and the battery; the targets are set in the card |
 | <img src="https://raw.githubusercontent.com/juju35/ha-cooking-card/main/images/togrill.png" alt="ToGrill" width="16"> | [ToGrill](https://www.home-assistant.io/integrations/togrill/) (built in) | The probes, their targets, the meat, the time left, the grill's air and the battery |
 | | [Probe Plus](https://www.home-assistant.io/integrations/probe_plus/) (built in) | The probe and its battery; the target is set in the card |
@@ -139,7 +139,7 @@ area: terrace
 |---|---|---|---|
 | `device` | string or list | | The devices to show (with the ones linked to them); by default every known probe and grill |
 | `area` | string | | Only the probes and grills of this area |
-| `probes` | list | found | The probes, in this order: an entity, or an object (see below) |
+| `probes` | list | found | The probes, in this order: an entity, or an object (see below). One entity per probe is enough: its core temperature, or another temperature of the probe (target, peak, air), the rest being found on its device |
 | `grill` | string | found | The grill's temperature: a `climate`, a `water_heater` or a sensor; `false` hides it |
 | `grill_target` | string | found | The grill's setting, when it is another entity (`number`, `input_number`, sensor) |
 | `gas` | string | found | The level of the gas or the pellets (%); `false` hides it |
@@ -200,10 +200,10 @@ automation:
 | <img src="https://raw.githubusercontent.com/juju35/ha-cooking-card/main/screenshots/cooking-ready.png" alt="Ready" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-cooking-card/main/screenshots/cooking-resting.png" alt="Resting" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-cooking-card/main/screenshots/cooking-watch.png" alt="To watch" width="400"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-cooking-card/main/screenshots/cooking-ready-dark.png" alt="Ready, dark" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-cooking-card/main/screenshots/cooking-resting-dark.png" alt="Resting, dark" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-cooking-card/main/screenshots/cooking-watch-dark.png" alt="To watch, dark" width="400"> |
 
-| Nothing on the fire | Narrow |
-|---|---|
-| <img src="https://raw.githubusercontent.com/juju35/ha-cooking-card/main/screenshots/cooking-off.png" alt="Nothing on the fire" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-cooking-card/main/screenshots/cooking-narrow.png" alt="Narrow" width="300"> |
-| <img src="https://raw.githubusercontent.com/juju35/ha-cooking-card/main/screenshots/cooking-off-dark.png" alt="Nothing on the fire, dark" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-cooking-card/main/screenshots/cooking-narrow-dark.png" alt="Narrow, dark" width="300"> |
+| Nothing on the fire | Set up in the app, not started | Narrow |
+|---|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-cooking-card/main/screenshots/cooking-off.png" alt="Nothing on the fire" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-cooking-card/main/screenshots/cooking-set.png" alt="Set up in the app, not started" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-cooking-card/main/screenshots/cooking-narrow.png" alt="Narrow" width="300"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-cooking-card/main/screenshots/cooking-off-dark.png" alt="Nothing on the fire, dark" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-cooking-card/main/screenshots/cooking-set-dark.png" alt="Set up in the app, not started, dark" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-cooking-card/main/screenshots/cooking-narrow-dark.png" alt="Narrow, dark" width="300"> |
 
 | On the grill, dark | In the oven, dark |
 |---|---|

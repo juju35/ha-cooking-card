@@ -154,6 +154,7 @@ export const ckDiscover = (hass, config) => {
   let out = list.filter((p) => p.temp).map((p) => ({ ...p, id: p.temp }));
   out.sort((a, b) => (a.n ?? 9) - (b.n ?? 9) || (a.id < b.id ? -1 : 1));
   if (Array.isArray(config.probes) && config.probes.length) {
+    const seen = new Set();
     out = config.probes
       .map((x) => (typeof x === "string" ? { entity: x } : x))
       .filter((x) => x?.entity)
@@ -162,8 +163,13 @@ export const ckDiscover = (hass, config) => {
         const dev = hass.entities?.[x.entity]?.device_id;
         if (dev && !byEntity.get(x.entity)) for (const id of Object.keys(hass.states)) if (hass.entities[id]?.device_id === dev) add(id);
         const { entity, name, meat, ...roles } = x;
-        return { ...byEntity.get(entity), ...roles, temp: entity, id: entity, name, meat };
-      });
+        // Another temperature of the probe (its target, its peak, the air around it) picked in the editor stands for the
+        // probe: its core is read, not a probe made of each of them (#5).
+        const known = byEntity.get(entity);
+        const core = known?.temp && ["target", "ambient", "peak"].some((role) => known[role] === entity) ? known.temp : entity;
+        return { ...known, ...roles, temp: core, id: core, name, meat };
+      })
+      .filter((p) => !seen.has(p.id) && seen.add(p.id));
   }
   const own = (key, role) => (config[key] === false ? null : config[key] || found[role] || null);
   const tank = found.tank && found.tankFull ? { weight: found.tank, empty: found.tankEmpty, full: found.tankFull } : null;

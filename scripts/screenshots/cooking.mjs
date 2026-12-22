@@ -1,13 +1,13 @@
 // Renders the cooking cards with a mock grill and a mock oven, and saves the README screenshots.
 // Usage: npm install && npm run build && node scripts/screenshots/cooking.mjs
-// Renders cooking-grill, cooking-ready, cooking-resting, cooking-watch, cooking-off, cooking-oven, cooking-narrow,
-// cooking-mini-grill, cooking-mini-ready and cooking-mini-zoom, each with its -dark twin (the GIFs: animations.mjs).
+// Renders cooking-grill, cooking-ready, cooking-resting, cooking-watch, cooking-off, cooking-set, cooking-oven,
+// cooking-narrow, cooking-mini-grill, cooking-mini-ready and cooking-mini-zoom, each with its -dark twin (the GIFs: animations.mjs).
 import { pair, shoot } from "./harness.mjs";
 import { pageScript, setup } from "./mock.mjs";
 
 // Stills: animations: false stills the flames, so a capture only changes when the card does.
 const still = (file, s) => pair(file, { ...s, config: { animations: false, ...s.config } });
-const scenes = ["ready", "resting", "watch", "off"].flatMap((scene) => still(scene, { scene }));
+const scenes = ["ready", "resting", "watch", "off", "set"].flatMap((scene) => still(scene, { scene }));
 await shoot({
   prefix: "cooking",
   tag: "cooking-card",

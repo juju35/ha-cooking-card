@@ -73,6 +73,51 @@ test("discovery: a wireless probe — core, air, target, peak, time left, state 
   assert.deepEqual(roles, { ambient: "sensor.m_ambient", temp: "sensor.m_internal", target: "sensor.m_target", peak: "sensor.m_peak", state: "sensor.m_state", cook: "sensor.m_name", time: "sensor.m_left" });
 });
 
+// Two Meater probes as Home Assistant names them in German, their cooks set up in the app and not started (#5).
+const meaters = () => {
+  const list = [
+    ["umgebungstemperatur", "ambient", 23.6, C],
+    ["innentemperatur", "internal", 21.1, C],
+    ["kocht", "cook_name", "Roasting Joint", {}],
+    ["kochstatus", "cook_state", "configured", { device_class: "enum" }],
+    ["soll_temperatur", "cook_target_temp", 57, C],
+    ["spitzentemperatur", "cook_peak_temp", 21.4, C],
+    ["verbleibende_zeit", "cook_time_remaining", "unknown", { device_class: "timestamp" }],
+    ["verstrichene_zeit", "cook_time_elapsed", new Date(NOW - 16 * MIN).toISOString(), { device_class: "timestamp" }],
+  ];
+  const all = [1, 2].flatMap((n) => list.map(([o, key, v, a]) => [`sensor.meater_pro_${n}_${o}`, n, key, v, a]));
+  return makeHass({
+    history: {},
+    states: Object.fromEntries(all.map(([id, , , v, a]) => [id, st(id, v, a)])),
+    entities: Object.fromEntries(all.map(([id, n, translation_key]) => [id, { entity_id: id, device_id: `m${n}`, platform: "meater", translation_key }])),
+    devices: Object.fromEntries([1, 2].map((n) => [`m${n}`, { id: `m${n}`, name: "Meater Probe 1a2b3c4d", name_by_user: `Meater Pro ${n}` }])),
+  });
+};
+
+test("discovery: any temperature of a probe stands for it, once (#5)", () => {
+  const all = ["umgebungstemperatur", "innentemperatur", "soll_temperatur", "spitzentemperatur"];
+  const probes = (list) => json(ck.ckDiscover(meaters(), { probes: list }).probes);
+  const [auto] = json(ck.ckDiscover(meaters(), {}).probes);
+  assert.equal(auto.temp, "sensor.meater_pro_1_innentemperatur");
+  for (const o of all) assert.deepEqual(probes([`sensor.meater_pro_1_${o}`]), [auto]);
+  assert.deepEqual(probes(all.map((o) => `sensor.meater_pro_1_${o}`)), [auto]);
+  assert.deepEqual(probes(["sensor.meater_pro_2_soll_temperatur", "sensor.meater_pro_1_innentemperatur"]).map((p) => p.temp), ["sensor.meater_pro_2_innentemperatur", "sensor.meater_pro_1_innentemperatur"]);
+});
+
+test("a cook set up in the app and not started shows its meat and its target (#5)", async () => {
+  const out = html(await make("cooking-card", {}, meaters()));
+  assert.match(out, /lvl-set/);
+  assert.match(out, /Set up, not started yet/);
+  assert.match(out, /Roasting Joint/);
+  assert.match(out, /21° <small>\/ 57°/);
+  assert.doesNotMatch(out, /class="smoke"/);
+  assert.match(html(await make("cooking-mini-card", {}, meaters())), /21° <small>\/ 57°/);
+  // Without a cook, a probe at room temperature is still not shown.
+  const idle = meaters();
+  for (const id of Object.keys(idle.states)) if (/kocht|kochstatus|soll|spitzen|zeit/.test(id)) idle.states[id].state = "unavailable";
+  assert.match(html(await make("cooking-card", {}, idle)), /lvl-off/);
+});
+
 test("discovery: a hub whose probes are devices of their own, the air it reads being the grill's", () => {
   const states = {};
   const entities = {};

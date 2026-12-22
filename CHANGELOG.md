@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0 - 2026-12-22
+
+### Features
+- **A cook set up in the app shows before it starts**: a probe at room temperature whose cook is configured (Meater) gets its tile, with the meat, the target and the doneness steps, instead of an *Off* card with nothing on it (#5).
+- **One entity per probe is enough** in `probes`: picking the target, the peak or the air temperature of a probe now stands for that probe, and several entities of the same one make a single tile. They used to make a probe each, the target's one reading *Ready* (#5).
+
 ## 1.0.0 - 2026-12-22
 
 ### Features
