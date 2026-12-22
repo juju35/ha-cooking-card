@@ -26,7 +26,7 @@ const PORK = curve([[230, 6], [68, 7], [58, 28], [46, 50], [38, 63], [30, 68.4],
 const GAS = curve([[200, 71], [72, 71], [0, 62]]);
 
 // `scene`: cooking, ready (the steak at its target), resting, watch (the fire dying, the gas low, a probe lost), off,
-// oven (a wireless probe in a roast, no grill).
+// oven (a wireless probe in a roast, no grill), set (the same probe, its cook set up in the app and not started).
 const SCENES = {
   cooking: {},
   ready: { steak: curve([[200, 6], [36, 6], [30, 16], [20, 32], [12, 44], [0, 55]]), chicken: curve([[200, 5], [58, 5], [44, 22], [30, 41], [15, 57], [0, 67]]) },
@@ -69,8 +69,9 @@ const base = { language: "en", locale: { language: "en", time_format: "24" }, ar
 
 const oven = (s) => {
   const P = "sensor.probe_one_";
-  const roast = curve([[200, 7], [78, 7], [62, 13], [35, 28], [0, 46]]);
-  const air = curve([[200, 22], [80, 22], [70, 120], [60, 158], [0, 158]], 1.2);
+  const waiting = s.scene === "set";
+  const roast = waiting ? curve([[200, 21], [0, 21]]) : curve([[200, 7], [78, 7], [62, 13], [35, 28], [0, 46]]);
+  const air = waiting ? curve([[200, 22], [0, 22]]) : curve([[200, 22], [80, 22], [70, 120], [60, 158], [0, 158]], 1.2);
   const ids = { temp: `${P}internal_temperature`, air: `${P}ambient_temperature`, target: `${P}target_temperature`, cook: `${P}cooking`, state: `${P}cook_state`, battery: `${P}probe_battery` };
   const e = (id, translation_key) => [id, { entity_id: id, device_id: "one", platform: "meater", translation_key }];
   return {
@@ -80,11 +81,11 @@ const oven = (s) => {
       entities: Object.fromEntries([e(ids.temp, "internal"), e(ids.air, "ambient"), e(ids.target, "cook_target_temp"), e(ids.cook, "cook_name"), e(ids.state, "cook_state"), e(ids.battery, "probe_battery")]),
       states: {
         [ids.temp]: temp(ids.temp, last(roast), "Probe one Internal temperature"),
-        [ids.air]: temp(ids.air, 158, "Probe one Ambient temperature"),
+        [ids.air]: temp(ids.air, last(air), "Probe one Ambient temperature"),
         [ids.target]: temp(ids.target, 60, "Probe one Target temperature"),
         [ids.cook]: st(ids.cook, "Leg of lamb", { friendly_name: "Probe one Cooking" }),
         [ids.battery]: st(ids.battery, 82, { unit_of_measurement: "%", device_class: "battery", friendly_name: "Probe one Probe battery" }),
-        [ids.state]: st(ids.state, "started", { device_class: "enum", friendly_name: "Probe one Cook state" }),
+        [ids.state]: st(ids.state, waiting ? "configured" : "started", { device_class: "enum", friendly_name: "Probe one Cook state" }),
       },
       __ws: { history: history({ [ids.temp]: roast, [ids.air]: air }) },
     },
@@ -94,7 +95,7 @@ const oven = (s) => {
 };
 
 export const setup = (s) => {
-  if (s.scene === "oven") return oven(s);
+  if (["oven", "set"].includes(s.scene)) return oven(s);
   const v = { grill: GRILL, steak: STEAK, chicken: CHICKEN, pork: PORK, gas: GAS, ...SCENES[s.scene] };
   const id = { grill: `${G}temperature`, one: `${G}probe_1`, two: `${G}probe_2`, three: `${G}probe_3`, gas: `${G}gas_level`, hub: `${G}battery`, set: "number.grill_grill_target" };
   const target = (n, value) => [`number.grill_probe_${n}_target`, st(`number.grill_probe_${n}_target`, value, { unit_of_measurement: "°C", friendly_name: `Grill Probe ${n} target`, min: 0, max: 300, step: 1 })];

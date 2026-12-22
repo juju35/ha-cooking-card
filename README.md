@@ -200,10 +200,10 @@ automation:
 | <img src="https://raw.githubusercontent.com/juju35/ha-cooking-card/main/screenshots/cooking-ready.png" alt="Ready" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-cooking-card/main/screenshots/cooking-resting.png" alt="Resting" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-cooking-card/main/screenshots/cooking-watch.png" alt="To watch" width="400"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-cooking-card/main/screenshots/cooking-ready-dark.png" alt="Ready, dark" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-cooking-card/main/screenshots/cooking-resting-dark.png" alt="Resting, dark" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-cooking-card/main/screenshots/cooking-watch-dark.png" alt="To watch, dark" width="400"> |
 
-| Nothing on the fire | Narrow |
-|---|---|
-| <img src="https://raw.githubusercontent.com/juju35/ha-cooking-card/main/screenshots/cooking-off.png" alt="Nothing on the fire" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-cooking-card/main/screenshots/cooking-narrow.png" alt="Narrow" width="300"> |
-| <img src="https://raw.githubusercontent.com/juju35/ha-cooking-card/main/screenshots/cooking-off-dark.png" alt="Nothing on the fire, dark" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-cooking-card/main/screenshots/cooking-narrow-dark.png" alt="Narrow, dark" width="300"> |
+| Nothing on the fire | Set up in the app, not started | Narrow |
+|---|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-cooking-card/main/screenshots/cooking-off.png" alt="Nothing on the fire" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-cooking-card/main/screenshots/cooking-set.png" alt="Set up in the app, not started" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-cooking-card/main/screenshots/cooking-narrow.png" alt="Narrow" width="300"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-cooking-card/main/screenshots/cooking-off-dark.png" alt="Nothing on the fire, dark" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-cooking-card/main/screenshots/cooking-set-dark.png" alt="Set up in the app, not started, dark" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-cooking-card/main/screenshots/cooking-narrow-dark.png" alt="Narrow, dark" width="300"> |
 
 | On the grill, dark | In the oven, dark |
 |---|---|
