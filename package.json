@@ -1,6 +1,6 @@
 {
   "name": "ha-cooking-card",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Illustrated Lovelace card for Home Assistant cooking probes and BBQ thermometers: core temperature, time left, resting and a ready alert.",
   "repository": {
     "type": "git",
