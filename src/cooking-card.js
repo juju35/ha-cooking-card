@@ -747,8 +747,7 @@ class CookingCard extends RcCard {
           </div>`;
     const dk = this._dark() ? " dk" : "";
     const body = m.none || m.state === "offline" ? `<div class="hint">${rcEsc(this._t(m.none ? "no_probe" : "offline_hint"))}</div>` : this._grillRow(m) + this._alerts(m) + this._probesHtml(m) + this._tileGrid(m) + this._chartHtml(m);
-    this._paint(m.state, head + body, "", dk);
-    this._fitPill();
+    if (this._paint(m.state, head + body, "", dk)) this._fitPill();
   }
 
   // A press on − or +: the new setting shows at once, and is sent once the buttons rest.
@@ -1042,12 +1041,11 @@ class CookingMiniCard extends rcMini(CookingCard, "cooking-mini-card", "") {
     const figures = this._figures(m);
     const chips = figures ? `<div class="m3">${figures}</div>` : "";
     const dk = this._dark() ? " dk" : "";
-    if (c.illustration !== false) this._paint(m.state, this._banner(m, c.show_subtitle !== false && sub ? `<div class="subt">${rcEsc(sub)}</div>` : "", status) + chips, "", `${dk}${figures ? "" : " alone"}`);
-    else {
+    if (c.illustration !== false) {
+      if (!this._paint(m.state, this._banner(m, c.show_subtitle !== false && sub ? `<div class="subt">${rcEsc(sub)}</div>` : "", status) + chips, "", `${dk}${figures ? "" : " alone"}`)) return;
+    } else {
       const text = sub ? `<span class="mut">${rcEsc(sub)}</span>` : "";
-      this._paintMini({ level: m.state, icon: this._icon(m), status, chips: c.show_subtitle === false ? "" : text, cls: dk, bindChips: false, title: m.name });
-      const card = this.shadowRoot.querySelector("ha-card");
-      if (figures) card?.insertAdjacentHTML?.("beforeend", chips);
+      if (!this._paintMini({ level: m.state, icon: this._icon(m), status, chips: c.show_subtitle === false ? "" : text, cls: dk, bindChips: false, title: m.name, after: chips })) return;
       this._bindAfter(this.shadowRoot);
     }
     this._fitPill();
