@@ -798,7 +798,7 @@ class CookingCard extends RcCard {
 
   _bindAfter(root) {
     const on = (sel, fn) => {
-      for (const b of root.querySelectorAll(sel) || []) b.addEventListener("click", () => fn(b.dataset));
+      for (const b of root.querySelectorAll(sel) || []) rcOn(b, "click", () => fn(b.dataset));
     };
     on("[data-id]", (d) => rcMoreInfo(this, d.id));
     on("[data-step]", (d) => this._step(Number(d.step)));
